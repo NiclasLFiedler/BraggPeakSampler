@@ -16,7 +16,7 @@ from pathlib import Path
 plt.rcParams.update({'font.size': 16})
 
 # Configuration: preserve the settings in the supplied script.
-USEPWO = True
+USEPWO = False
 USEHIGHLAND = False
 USEMODELMIXTURE = False
 SAVEDATA = False  #dep
@@ -27,9 +27,9 @@ SHOWPLOT = True
 ROOT_FILE = "h2oproj.root"
 E0 = 220
 # Set to None to use range_energy(data, E0). These are your current overrides.
-R0_OVERRIDE = 6.735 if USEPWO else 30.724  #30.72, 6.73398 6.736 6.728
+R0_OVERRIDE = 6.735 if USEPWO else 30.7235  #30.72, 6.73398 6.736 6.728
 FRACTION_R0 = 0.99
-FRACTION2_R0 = 0.8
+FRACTION2_R0 = 0.999
 Z = 73.6 if USEPWO else 7.4 # 73.6, 7.4 due to Mayneord’s formula
 X0 = 0.89 if USEPWO else 36.08
 
@@ -43,7 +43,7 @@ X_LIM = 6.0 if USEPWO else 30.3
 ANGULAR_MODEL = "mixture"  # "core" or "mixture"
 MIXTURE_MODEL = "highland" # "rutherford" or "highland"
 MIXTURE_FIT_METHOD = "curve_fit"  # "mle", "curve_fit", or "kl"
-MIXTURE_BINS = 150  # Used by curve_fit and the comparison histogram. 
+MIXTURE_BINS = 200# Used by curve_fit and the comparison histogram. 300 nice
 #1000 for water with curvefit to singlescat
 CORE_FIT_WIDTH = 2.0
 
@@ -461,8 +461,8 @@ def main():
         mixture = alternative = None
 
         if ANGULAR_MODEL == "mixture":
-            angles = CumScatteringAngle[rows]
-            # angles = ScatteringAngle[rows]
+            #angles = CumScatteringAngle[rows]
+            angles = ScatteringAngle[rows]
             for name in methods:
                 start_time = perf_counter()
                 try:
@@ -489,26 +489,26 @@ def main():
                 alternative = fit_parameters["curve_fit"][i]
         
         if i== PLOT_LAYER_INDEX:
-            plot_cumulative_angular_fit(CumScatteringAngle[rows], CumSigmaCore[i], i, z[i], mixture, alternative)
-            #plot_cumulative_angular_fit(ScatteringAngle[rows], CumSigmaCore[i], i, z[i], mixture, alternative)
+            # plot_cumulative_angular_fit(CumScatteringAngle[rows], CumSigmaCore[i], i, z[i], mixture, alternative)
+            plot_cumulative_angular_fit(ScatteringAngle[rows], CumSigmaCore[i], i, z[i], mixture, alternative)
         if i % 10 == 0:
             # print(f"Layer {i}, angles: {len(angles)}")
             print(f"Layer {i}, depth {z[i]:.6f} cm")
 
-    # uncomment for single scattering use 
-    # KickVarCoreMixture = CumMixtureSigmaCore[:n_model]**2    
-    # KickVarTailMixture = CumMixtureSigmaTail[:n_model]**2    
-    # CumVarCoreMixture = np.cumsum(KickVarCoreMixture)
-    # CumVarTailMixture = np.cumsum(KickVarTailMixture)
-    # CumMixtureSigmaCore = np.sqrt(CumVarCoreMixture)
-    # CumMixtureSigmaTail = np.sqrt(CumVarTailMixture)
+    #####uncomment for single scattering use 
+    KickVarCoreMixture = CumMixtureSigmaCore[:n_model]**2    
+    KickVarTailMixture = CumMixtureSigmaTail[:n_model]**2    
+    CumVarCoreMixture = np.cumsum(KickVarCoreMixture)
+    CumVarTailMixture = np.cumsum(KickVarTailMixture)
+    CumMixtureSigmaCore = np.sqrt(CumVarCoreMixture)
+    CumMixtureSigmaTail = np.sqrt(CumVarTailMixture)
 
     # KickVarCoreMixture = SingleSigmaCore[:n_model]**2
     # KickVarCore = KickVarCoreMixture
     # CumVarCore = np.cumsum(KickVarCore)
     # CumSigmaCore = np.sqrt(CumVarCore)
     #KickVarCoreMixture = KickVarCore
-    KickVarCoreMixture = mcs.fit_cumulative_variance(np.diff(np.r_[0.0, CumSigmaCore**2]))
+    # KickVarCoreMixture = mcs.fit_cumulative_variance(np.diff(np.r_[0.0, CumSigmaCore**2]))
     
     CumVarCore = CumSigmaCore**2
     KickVarCore = np.diff(np.r_[0.0, CumVarCore])
@@ -660,7 +660,7 @@ def main():
     target_depth = FRACTION_R0 * R0
     layer_index = int(np.argmin(np.abs(z[:n_model] - target_depth)))
 
-    plot_dir = Path("paper") / ("pwo2" if USEPWO else "h2o")
+    plot_dir = Path("paper") / ("pwo2" if USEPWO else "h2o2")
     excess_data = {} if SAVE_PLOT_DATA else None
     options = dict(
         plot_data=excess_data,
@@ -719,7 +719,7 @@ def main():
         if USEPWO:
             fig.savefig(f"paper/pwo2/img/excess_pathlength_layers_{int(E0)}_{FRACTION_R0}R0.pdf", format="pdf", dpi=300)
         else:
-            fig.savefig(f"paper/h2o/img/excess_pathlength_layers_{int(E0)}_{FRACTION_R0}R0.pdf", format="pdf", dpi=300)
+            fig.savefig(f"paper/h2o2/img/excess_pathlength_layers_{int(E0)}_{FRACTION_R0}R0.pdf", format="pdf", dpi=300)
     if SHOWPLOT:
         plt.show()
     else:
@@ -736,7 +736,7 @@ def main():
     target_depth = FRACTION2_R0 * R0
     layer_index = int(np.argmin(np.abs(z[:n_model] - target_depth)))
 
-    plot_dir = Path("paper") / ("pwo2" if USEPWO else "h2o")
+    plot_dir = Path("paper") / ("pwo2" if USEPWO else "h2o2")
     excess_data = {} if SAVE_PLOT_DATA else None
     options = dict(
         plot_data=excess_data,
@@ -795,7 +795,7 @@ def main():
         if USEPWO:
             fig.savefig(f"paper/pwo2/img/excess_pathlength_layers_{E0}_{FRACTION2_R0}R0.pdf", format="pdf", dpi=300)
         else:
-            fig.savefig(f"paper/h2o/img/excess_pathlength_layers_{E0}_{FRACTION2_R0}R0.pdf", format="pdf", dpi=300)
+            fig.savefig(f"paper/h2o2/img/excess_pathlength_layers_{E0}_{FRACTION2_R0}R0.pdf", format="pdf", dpi=300)
     if SHOWPLOT:
         plt.show()
     else:
@@ -939,7 +939,7 @@ def main():
         )
 
     if SAVEPLOT:
-        output_dir = Path("paper") / ("pwo2" if USEPWO else "h2o")
+        output_dir = Path("paper") / ("pwo2" if USEPWO else "h2o2")
         output_dir.mkdir(parents=True, exist_ok=True)
 
         with plt.rc_context({"pdf.fonttype": 42}):

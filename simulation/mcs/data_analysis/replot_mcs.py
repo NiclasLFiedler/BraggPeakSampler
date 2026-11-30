@@ -40,9 +40,9 @@ def plot_excess(data):
                              color="0.85", linewidth=0, zorder=0,
                              label=r"Geant4 stat. uncertainty ($\pm1\sigma$)")
         if "residual" in d:
-            res.plot(centers, d["residual"], color=color, linestyle=line, linewidth=1.4)
+            res.plot(centers, -d["residual"], color=color, linestyle=line, linewidth=1.4)
         if "sample_residual" in d:
-            res.stairs(d["sample_residual"], edges, baseline=None,
+            res.stairs(-d["sample_residual"], edges, baseline=None,
                        color=color, linestyle=sampled, linewidth=1.4)
     ax.set_ylabel(r"Probability density / mm$^{-1}$")
     res.set(xlabel=r"Excess path length $\Delta r$ / mm",
