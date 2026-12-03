@@ -856,10 +856,10 @@ def plot_reach_and_stopping(
                 if stopping:
                     density = -np.diff(reach) / widths #if plot density else probabiltiy
                     ax.stairs(density, z, baseline=None, label=label, **line)
-                    ax_res.stairs(reference-density, z, baseline=None, **line)
+                    ax_res.stairs(density-reference, z, baseline=None, **line)
                 else:
                     ax.plot(z, reach, label=label, **line)
-                    ax_res.plot(z,  g4 - np.asarray(reach), **line)
+                    ax_res.plot(z,  np.asarray(reach) - g4, **line)
 
             for panel in (ax, ax_res):
                 panel.grid(color="0.9", linewidth=0.5)
