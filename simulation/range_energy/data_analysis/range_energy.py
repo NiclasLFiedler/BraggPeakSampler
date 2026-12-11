@@ -4,7 +4,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
 import uproot  # uproot is a great library for reading ROOT files in Python
-matplotlib.use('TkAgg')  # or 'Qt5Agg'
+# matplotlib.use('TkAgg')  # or 'Qt5Agg'
 from copy import deepcopy
 from analysisFunctions import EnergyRangeData, range_energy_relationship, range_energy_sum, load_range_data, gaussian, range_energy, stoppingPower
 

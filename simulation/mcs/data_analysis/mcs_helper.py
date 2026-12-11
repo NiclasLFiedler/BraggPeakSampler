@@ -766,7 +766,7 @@ def plot_excess_pathlength_layers(z, dz, layers, cumulative_variance=None, *, mi
                     integral_edges = np.interp(edges / 10, x_cm, integrated_density)
                     model_density = np.diff(integral_edges) / widths
 
-                    residualsModel_G4 = g4_density - model_density
+                    residualsModel_G4 = model_density-g4_density 
                     if plot_data is not None:
                         plot_data[prefix + "residual"] = residualsModel_G4
                     ax_res.plot(

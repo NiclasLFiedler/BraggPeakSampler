@@ -17,11 +17,11 @@ plt.rcParams.update({'font.size': 16})
 
 # Configuration: preserve the settings in the supplied script.
 USEPWO = False
-USEHIGHLAND = False
+USEHIGHLAND = False     
 USEMODELMIXTURE = False
-SAVEDATA = False  #dep
-SAVEPLOT = True
-SAVE_PLOT_DATA = True
+SAVEDATA = False  #dep  
+SAVEPLOT = False
+SAVE_PLOT_DATA = False
 SHOWPLOT = True
 
 ROOT_FILE = "h2oproj.root"
@@ -33,8 +33,8 @@ FRACTION2_R0 = 0.999
 Z = 73.6 if USEPWO else 7.4 # 73.6, 7.4 due to Mayneord’s formula
 X0 = 0.89 if USEPWO else 36.08
 
-N_GEOMETRY = 300_000
-N_CONFIGURATIONS = 10000  # Increase and inspect the pointwise sampling error.
+N_GEOMETRY = 100_000
+N_CONFIGURATIONS = 2000  # Increase and inspect the pointwise sampling error.
 CONFIGURATION_SEED = 20120584  # Separate stream from angle/geometry RNG.
 # Confirm against your scorer: convert deltaX to cm if it was stored in mm.
 DELTA_X_TO_CM = 1.0
